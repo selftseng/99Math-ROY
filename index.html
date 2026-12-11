@@ -184,29 +184,69 @@
     }
 
     .level-label {
-      font-size: clamp(0.8rem, 1.4vw, 1.05rem);
+      font-size: clamp(0.78rem, 1.3vw, 1rem);
       font-weight: 900;
       color: #fcd34d;
       white-space: nowrap;
     }
 
-    .progress-pill {
-      font-size: clamp(0.68rem, 1.1vw, 0.82rem);
-      font-weight: 800;
-      color: #fef3c7;
-      background: #4a220e;
-      padding: 0.1rem 0.45rem;
-      border-radius: 0.4rem;
+    .substage-pill {
+      font-size: clamp(0.66rem, 1vw, 0.78rem);
+      font-weight: 900;
+      color: #fffbeb;
+      background: #9a3412;
+      border: 1px solid #f59e0b;
+      padding: 0.08rem 0.42rem;
+      border-radius: 0.38rem;
       white-space: nowrap;
     }
 
+    .progress-pill {
+      font-size: clamp(0.66rem, 1vw, 0.78rem);
+      font-weight: 800;
+      color: #fef3c7;
+      background: #4a220e;
+      padding: 0.08rem 0.42rem;
+      border-radius: 0.38rem;
+      white-space: nowrap;
+    }
+
+    .time-pill {
+      font-size: clamp(0.64rem, 0.95vw, 0.76rem);
+      font-weight: 900;
+      color: #34d399;
+      background: #064e3b;
+      border: 1px solid #10b981;
+      padding: 0.08rem 0.4rem;
+      border-radius: 0.38rem;
+      white-space: nowrap;
+    }
+
+    .time-pill.fast {
+      color: #fde047;
+      background: #713f12;
+      border-color: #eab308;
+    }
+
+    .time-pill.turbo {
+      color: #fecaca;
+      background: #7f1d1d;
+      border-color: #ef4444;
+    }
+
+    .level-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.25rem;
+    }
+
     .level-bar-track {
-      width: clamp(4.2rem, 7vw, 6.5rem);
+      width: clamp(4rem, 6.5vw, 6rem);
       height: 0.38rem;
       background: #170903;
       border-radius: 9999px;
       overflow: hidden;
-      margin-top: 0.25rem;
       border: 1px solid #5e3214;
     }
 
@@ -214,12 +254,12 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #fbbf24, #a3e635);
-      transition: width 0.3s ease;
+      transition: width 0.25s ease;
     }
 
     .hud-divider {
       width: 2px;
-      height: 1.85rem;
+      height: 1.8rem;
       background: #6e3a19;
     }
 
@@ -230,14 +270,13 @@
     }
 
     .score-caption {
-      font-size: clamp(0.65rem, 1vw, 0.8rem);
+      font-size: clamp(0.65rem, 0.95vw, 0.78rem);
       font-weight: 800;
-      color: rgba(253, 230, 138, 0.8);
-      letter-spacing: 0.04em;
+      color: rgba(253, 230, 138, 0.78);
     }
 
     .combo-badge {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 900;
       background: #fcd34d;
       color: #7f1d1d;
@@ -246,38 +285,44 @@
     }
 
     .score-value {
-      font-size: clamp(1.1rem, 2.2vw, 1.75rem);
+      font-size: clamp(1.1rem, 2vw, 1.65rem);
       font-weight: 900;
       color: #ffffff;
       line-height: 1.05;
       font-variant-numeric: tabular-nums;
     }
 
-    /* 日式木牌質感 */
     .wood-plaque {
       background: linear-gradient(180deg, #e5b87b 0%, #c68b47 52%, #a66c2e 100%);
       border: 4px solid #4a2511;
       box-shadow:
-        0 6px 0 #381a0a,
-        0 12px 22px rgba(0, 0, 0, 0.55),
+        0 8px 0 #381a0a,
+        0 14px 24px rgba(0, 0, 0, 0.55),
         inset 0 2px 4px rgba(255, 245, 220, 0.65);
     }
 
     .question-plaque {
       border-radius: 1rem;
-      padding: 0.3rem clamp(1.1rem, 3.2vw, 2.4rem);
-      min-width: clamp(135px, 19vw, 250px);
+      padding: 0.3rem 1.45rem;
+      min-width: clamp(130px, 18vw, 240px);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .question-text {
-      font-size: clamp(1.55rem, 3.6vw, 2.85rem);
+      font-size: clamp(1.45rem, 3.2vw, 2.75rem);
       font-weight: 900;
       color: #240d02;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       line-height: 1.05;
+      white-space: nowrap;
+    }
+
+    .total-progress-text {
+      font-size: clamp(0.64rem, 0.95vw, 0.76rem);
+      font-weight: 800;
+      color: rgba(253, 230, 138, 0.85);
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
@@ -574,13 +619,12 @@
       padding: 0.75rem 0.5rem;
       margin-bottom: 1.15rem;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       text-align: center;
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
     }
 
-    .stat-cell:nth-child(2) {
-      border-left: 1px solid #c4955e;
+    .stat-cell:not(:last-child) {
       border-right: 1px solid #c4955e;
     }
 
@@ -629,19 +673,24 @@
 
     <!-- =====================================================================
          頂部 HUD 資訊列：嚴格佔據畫面高度 1/6 (16.6667%)
-         左：分數 / 關卡與進度 ｜ 中：純算式題目 (如 2 × 2 =) ｜ 右：5顆愛心與音效鈕
+         左：主關卡 / 小關卡進度 (X-Y, 1/9, 總進度 X/81, 秒數) 與分數 ｜ 中：純算式題目 ｜ 右：5顆愛心與音效鈕
          ===================================================================== -->
     <header id="hudLayer" class="top-hud-bar">
-      <!-- 左側：關卡、答題進度與分數 -->
+      <!-- 左側：關卡、小關卡進度與分數 -->
       <div class="hud-zone-left">
         <div class="hud-box">
           <div class="level-col">
             <div class="level-header">
-              <span id="levelLabel" class="level-label">第 1 關</span>
-              <span id="progressLabel" class="progress-pill">0/5</span>
+              <span id="levelLabel" class="level-label">第1關 初入道場</span>
+              <span id="subStageLabel" class="substage-pill">1-1</span>
+              <span id="progressLabel" class="progress-pill">1/9</span>
+              <span id="stageTimeBadge" class="time-pill">⏱ 5秒</span>
             </div>
-            <div class="level-bar-track">
-              <div id="levelProgressBar" class="level-bar-fill"></div>
+            <div class="level-bar-row">
+              <div class="level-bar-track">
+                <div id="levelProgressBar" class="level-bar-fill"></div>
+              </div>
+              <span id="totalProgressLabel" class="total-progress-text">總題數 0/81</span>
             </div>
           </div>
 
@@ -690,38 +739,35 @@
     <!-- 開始畫面 Overlay -->
     <div id="startScreen" class="overlay-backdrop">
       <div class="wood-plaque modal-card">
-        <div class="pill-tag">⚔️ 橫幅數學道場 ⚔️</div>
+        <div class="pill-tag">⚔️ 81題完整九九乘法道場 ⚔️</div>
         <h1 class="modal-title">九九乘法表水果忍者</h1>
         <p class="modal-subtitle">
-          看準上方題目（如 2 × 2 =），在 5 秒內滑動刀光切開或點擊正確答案的水果！
+          完整 1×1 至 9×9 共 81 題隨機打亂分配至 9 個小關卡，每小關 9 題，挑戰 4秒 / 3秒 / 2秒 極限反應！
         </p>
 
         <div class="level-grid">
           <div class="level-card">
-            <div class="level-card-tag lv1">第一關・初入道場</div>
-            <div class="level-card-main">拋出 3 個水果</div>
-            <div class="level-card-sub">答對 5 題晉級</div>
+            <div class="level-card-tag lv1">第 1 關・初入道場</div>
+            <div class="level-card-main">反應時間：4 秒</div>
           </div>
           <div class="level-card">
-            <div class="level-card-tag lv2">第二關・疾風劍客</div>
-            <div class="level-card-main">拋出 4 個水果</div>
-            <div class="level-card-sub">答對 5 題晉級</div>
+            <div class="level-card-tag lv2">第 2 關・疾風劍客</div>
+            <div class="level-card-main">反應時間：3 秒</div>
           </div>
           <div class="level-card">
-            <div class="level-card-tag lv3">第三關・乘法宗師</div>
-            <div class="level-card-main">拋出 5 個水果</div>
-            <div class="level-card-sub">答對 5 題全破</div>
+            <div class="level-card-tag lv3">第 3 關・宗師試煉</div>
+            <div class="level-card-main">反應時間：2 秒</div>
           </div>
         </div>
 
         <div class="rules-strip">
           <span>🗡️ 滑動切開或點擊射擊</span>
-          <span>⏱️ 水果停留 5 秒</span>
+          <span>📚 81題全數收錄不重複</span>
           <span>❤️ 最多失誤 5 次</span>
         </div>
 
         <div class="btn-row">
-          <button id="startBtn" class="wood-btn">開始拔刀挑戰！</button>
+          <button id="startBtn" class="wood-btn">開始 81 題道場試煉！</button>
           <button id="muteBtnStart" class="secondary-btn">🔊 音效：開啟</button>
         </div>
       </div>
@@ -742,11 +788,11 @@
 
     <!-- 遊戲結算畫面 Overlay -->
     <div id="endScreen" class="overlay-backdrop hidden">
-      <div class="wood-plaque modal-card compact">
+      <div class="wood-plaque modal-card" style="max-width: 34rem;">
         <div id="endIcon" class="end-icon">🏆</div>
         <h2 id="endTitle" class="modal-title">恭喜全破通關！</h2>
         <p id="endSubtitle" class="modal-subtitle">
-          三關修煉圓滿完成，你是九九乘法表水果宗師！
+          九大試煉 81 題全數制霸，你是九九乘法表水果宗師！
         </p>
 
         <div class="stats-grid">
@@ -755,16 +801,20 @@
             <div id="finalScore" class="stat-val">0</div>
           </div>
           <div class="stat-cell">
-            <div class="stat-label">答對題數</div>
-            <div id="finalCorrect" class="stat-val green">0 題</div>
+            <div class="stat-label">總答對題數</div>
+            <div id="finalCorrect" class="stat-val green">0 / 81</div>
           </div>
           <div class="stat-cell">
             <div class="stat-label">答題正確率</div>
             <div id="finalAccuracy" class="stat-val amber">100%</div>
           </div>
+          <div class="stat-cell">
+            <div class="stat-label">剩餘愛心</div>
+            <div id="finalLives" class="stat-val">5 ❤️</div>
+          </div>
         </div>
 
-        <button id="restartBtn" class="wood-btn-green">🔄 再玩一次</button>
+        <button id="restartBtn" class="wood-btn-green">🔄 重新挑戰 81 題</button>
       </div>
     </div>
 
@@ -1208,27 +1258,42 @@
         this.ctx = this.canvas.getContext('2d');
         this.sound = new SoundEngine();
 
-        // 三關難度定義：第 1 關 3 個水果、第 2 關 4 個水果、第 3 關 5 個水果
-        this.levels = [
-          { level: 1, title: '第一關：初入道場', fruitCount: 3, targetCorrect: 5 },
-          { level: 2, title: '第二關：疾風劍客', fruitCount: 4, targetCorrect: 5 },
-          { level: 3, title: '第三關：乘法宗師', fruitCount: 5, targetCorrect: 5 }
+        // 3 大關 × 3 小關 = 9 個小關卡架構，每小關 9 題，共計 81 題
+        // 秒數依大關卡設定：第1關 4秒、第2關 3秒、第3關 2秒
+        // 水果數量依每個大關卡中的 3 個小關卡分別為：3 / 4 / 5 個
+        this.stages = [
+          // 第 1 大關：初入道場（反應時間 4 秒，水果數 3 → 4 → 5）
+          { mainLevel: 1, mainTitle: '第1關 初入道場', subCode: '1-1', fruitCount: 3, duration: 4.0, questionCount: 9 },
+          { mainLevel: 1, mainTitle: '第1關 初入道場', subCode: '1-2', fruitCount: 4, duration: 4.0, questionCount: 9 },
+          { mainLevel: 1, mainTitle: '第1關 初入道場', subCode: '1-3', fruitCount: 5, duration: 4.0, questionCount: 9 },
+          // 第 2 大關：疾風劍客（反應時間 3 秒，水果數 3 → 4 → 5）
+          { mainLevel: 2, mainTitle: '第2關 疾風劍客', subCode: '2-1', fruitCount: 3, duration: 3.0, questionCount: 9 },
+          { mainLevel: 2, mainTitle: '第2關 疾風劍客', subCode: '2-2', fruitCount: 4, duration: 3.0, questionCount: 9 },
+          { mainLevel: 2, mainTitle: '第2關 疾風劍客', subCode: '2-3', fruitCount: 5, duration: 3.0, questionCount: 9 },
+          // 第 3 大關：宗師試煉（反應時間 2 秒，水果數 3 → 4 → 5）
+          { mainLevel: 3, mainTitle: '第3關 宗師試煉', subCode: '3-1', fruitCount: 3, duration: 2.0, questionCount: 9 },
+          { mainLevel: 3, mainTitle: '第3關 宗師試煉', subCode: '3-2', fruitCount: 4, duration: 2.0, questionCount: 9 },
+          { mainLevel: 3, mainTitle: '第3關 宗師試煉', subCode: '3-3', fruitCount: 5, duration: 2.0, questionCount: 9 }
         ];
 
         // 遊戲狀態
         this.state = 'START';
-        this.currentLevelIdx = 0;
-        this.levelCorrectCount = 0;
-        this.totalCorrectCount = 0;
-        this.totalAttempts = 0;
+        this.currentStageIdx = 0;       // 0 ~ 8 (共 9 個小關卡)
+        this.subStageQuestionIdx = 0;   // 當前小關卡內已進行題數 (0 ~ 8)
+        this.subStageCorrectCount = 0;  // 當前小關卡答對題數
+        this.totalCompletedCount = 0;   // 已完成總題數 (0 ~ 81)
+        this.totalCorrectCount = 0;     // 總答對題數 (0 ~ 81)
         this.score = 0;
         this.combo = 0;
         this.maxCombo = 0;
         this.lives = 5;
         this.maxLives = 5;
 
-        // 每題限制與水果停留時間：嚴格 5.0 秒
-        this.roundDuration = 5.0;
+        // 81 題完整九九乘法題庫（分為 9 組 × 9 題）
+        this.stageQuestionBanks = [];
+
+        // 當前題目與動態秒數
+        this.roundDuration = 4.0;
         this.roundElapsed = 0;
         this.roundActive = false;
         this.currentQuestion = { a: 2, b: 2, answer: 4 };
@@ -1361,17 +1426,44 @@
         }
       }
 
+      /**
+       * 產生完整九九乘法表全部 81 題 (1×1 ~ 9×9)，使用 Fisher-Yates 洗牌後平均分配至 9 個小關卡
+       */
+      buildShuffled81QuestionBanks() {
+        const all81 = [];
+        for (let a = 1; a <= 9; a++) {
+          for (let b = 1; b <= 9; b++) {
+            all81.push({ a, b, answer: a * b });
+          }
+        }
+
+        // Fisher-Yates 演算法完整隨機洗牌
+        for (let i = all81.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [all81[i], all81[j]] = [all81[j], all81[i]];
+        }
+
+        // 平均切分為 9 組，每組 9 題
+        const banks = [];
+        for (let s = 0; s < 9; s++) {
+          banks.push(all81.slice(s * 9, (s + 1) * 9));
+        }
+        return banks;
+      }
+
       startGame() {
-        this.currentLevelIdx = 0;
-        this.levelCorrectCount = 0;
+        this.currentStageIdx = 0;
+        this.subStageQuestionIdx = 0;
+        this.subStageCorrectCount = 0;
+        this.totalCompletedCount = 0;
         this.totalCorrectCount = 0;
-        this.totalAttempts = 0;
         this.score = 0;
         this.combo = 0;
         this.maxCombo = 0;
         this.lives = this.maxLives;
-        this.lastQuestionKey = '';
-        this.usedQuestionKeys.clear();
+
+        // 建立全新隨機打亂的 81 題題庫
+        this.stageQuestionBanks = this.buildShuffled81QuestionBanks();
 
         this.fruits = [];
         this.slicedHalves = [];
@@ -1384,19 +1476,31 @@
 
         this.resizeCanvas();
         this.updateHUD();
-        this.showStageIntro(0, () => {
+        this.showStageIntro(0, true, () => {
           this.state = 'PLAYING';
           this.spawnNextQuestionRound();
         });
       }
 
-      showStageIntro(levelIdx, onComplete) {
+      /**
+       * 顯示小關卡轉場提示（包含下一小關的反應秒數變化提示）
+       */
+      showStageIntro(stageIdx, isFirstStart, onComplete) {
         this.state = 'TRANSITION';
-        const cfg = this.levels[levelIdx];
+        const cfg = this.stages[stageIdx];
         const banner = document.getElementById('stageBanner');
-        document.getElementById('stageBadgeText').textContent = `關卡 ${cfg.level} / 3`;
-        document.getElementById('stageTitleText').textContent = cfg.title;
-        document.getElementById('stageDescText').textContent = `每次拋出 ${cfg.fruitCount} 個水果，5 秒內答對 ${cfg.targetCorrect} 題過關！`;
+
+        document.getElementById('stageBadgeText').textContent =
+          `${cfg.mainTitle} ・ 小關 ${cfg.subCode} (${stageIdx + 1}/9)`;
+
+        if (isFirstStart) {
+          document.getElementById('stageTitleText').textContent = `${cfg.subCode} 試煉開始！`;
+        } else {
+          document.getElementById('stageTitleText').textContent = `${cfg.subCode} 啟動！`;
+        }
+
+        document.getElementById('stageDescText').textContent =
+          `每次拋出 ${cfg.fruitCount} 個水果 ｜ 反應時間：${cfg.duration} 秒（共 9 題）`;
 
         banner.classList.remove('hidden');
         this.sound.playVictory();
@@ -1404,30 +1508,16 @@
         setTimeout(() => {
           banner.classList.add('hidden');
           if (onComplete) onComplete();
-        }, 1500);
+        }, 1450);
       }
 
       /**
-       * 隨機產生九九乘法表題目 (1~9 × 1~9)，保證連續兩題不重複
+       * 從當前小關卡專屬題庫取出下一題，並產生不重複的干擾選項
        */
-      generateMultiplicationQuestion(optionCount) {
-        let a, b, answer, key;
-        let safety = 0;
-        do {
-          a = Math.floor(Math.random() * 9) + 1; // 1 ~ 9
-          b = Math.floor(Math.random() * 9) + 1; // 1 ~ 9
-          key = `${a}x${b}`;
-          safety++;
-        } while ((key === this.lastQuestionKey || this.usedQuestionKeys.has(key)) && safety < 50);
+      getNextQuestionForStage(stageIdx, qIdx, optionCount) {
+        const baseQ = this.stageQuestionBanks[stageIdx][qIdx];
+        const { a, b, answer } = baseQ;
 
-        if (this.usedQuestionKeys.size > 60) {
-          this.usedQuestionKeys.clear();
-        }
-        this.lastQuestionKey = key;
-        this.usedQuestionKeys.add(key);
-        answer = a * b;
-
-        // 產生合理且不重複的干擾選項
         const options = new Set([answer]);
         const candidates = [
           a * (b + 1),
@@ -1463,27 +1553,29 @@
       }
 
       /**
-       * 拋出新一題的多個水果：精算 5 秒滯空拋物線物理
+       * 拋出新一題的多個水果：依當前小關卡動態秒數 (5s / 4s / 3s) 精算拋物線物理
        */
       spawnNextQuestionRound() {
         if (this.state !== 'PLAYING') return;
 
         this.resizeCanvas();
-        const levelCfg = this.levels[this.currentLevelIdx];
-        const count = levelCfg.fruitCount;
-        const qData = this.generateMultiplicationQuestion(count);
+        const stageCfg = this.stages[this.currentStageIdx];
+        const count = stageCfg.fruitCount;
+        const qData = this.getNextQuestionForStage(this.currentStageIdx, this.subStageQuestionIdx, count);
 
         this.currentQuestion = qData;
+        this.roundDuration = stageCfg.duration; // 動態套用 4.0 / 3.0 / 2.0 秒
         this.roundElapsed = 0;
         this.roundActive = true;
         this.fruits = [];
 
+        this.updateHUD();
         document.getElementById('questionText').textContent = `${qData.a} × ${qData.b} =`;
 
         const shuffledTypes = [...FRUIT_TYPES].sort(() => Math.random() - 0.5);
 
-        // 依據 5/6 畫布尺寸計算水果半徑，確保寬螢幕與平板手機皆不重疊
-        const baseRadius = Math.max(30, Math.min(54, Math.min(this.height * 0.145, this.width / (count * 2.7))));
+        // 依據 5/6 畫布尺寸計算水果半徑，確保 3~5 個水果清晰可讀且不重疊
+        const baseRadius = Math.max(30, Math.min(54, Math.min(this.height * 0.145, this.width / (count * 2.65))));
         const marginX = Math.max(baseRadius + 24, this.width * 0.10);
         const usableWidth = Math.max(140, this.width - marginX * 2);
 
@@ -1492,23 +1584,23 @@
         const topSafeY = baseRadius + 18;
         const startY = this.height + baseRadius * 0.85;
 
-        // 總停留時間 T = 5.0 秒 (於 t = 2.5s 到達最高點 apexY，於 t = 5.0s 落出底部)
-        const tPeak = this.roundDuration / 2; // 2.5 秒
+        // 總滯空時間 T = roundDuration (4.0s / 3.0s / 2.0s)，於 tPeak = T / 2 抵達最高點
+        const tPeak = this.roundDuration / 2;
 
         qData.options.forEach((val, idx) => {
           const slot = slotIndices[idx];
           const fraction = count === 1 ? 0.5 : slot / (count - 1);
-          const peakX = marginX + fraction * usableWidth + (Math.random() - 0.5) * 16;
+          const peakX = marginX + fraction * usableWidth + (Math.random() - 0.5) * 14;
 
-          // 最高點分布於畫布中上方 18% ~ 38% 區域
-          const heightFactor = 0.18 + (idx % 2) * 0.10 + Math.random() * 0.08;
+          // 最高點分布於畫布中上方 20% ~ 38% 區域（在 3 秒快節奏下亦能充分展開視野）
+          const heightFactor = 0.20 + (idx % 2) * 0.09 + Math.random() * 0.07;
           const apexY = Math.max(topSafeY, this.height * heightFactor);
 
           const deltaY = apexY - startY;
           const vy = (2 * deltaY) / tPeak;
           const gravity = -vy / tPeak;
 
-          const startX = peakX + (Math.random() - 0.5) * 70;
+          const startX = peakX + (Math.random() - 0.5) * 60;
           const vx = (peakX - startX) / tPeak;
 
           const fruitType = shuffledTypes[idx % shuffledTypes.length];
@@ -1524,8 +1616,8 @@
             vy: vy,
             gravity: gravity,
             radius: baseRadius,
-            rotation: (Math.random() - 0.5) * 0.4,
-            rotSpeed: (Math.random() - 0.5) * 1.4,
+            rotation: (Math.random() - 0.5) * 0.35,
+            rotSpeed: (Math.random() - 0.5) * 1.3,
             sliced: false
           });
         });
@@ -1574,7 +1666,7 @@
       sliceFruit(fruit, sliceAngle) {
         fruit.sliced = true;
         this.roundActive = false;
-        this.totalAttempts++;
+        this.totalCompletedCount++;
 
         // 一分為二果肉飛散特效
         const perpAngle = sliceAngle + Math.PI / 2;
@@ -1600,11 +1692,13 @@
           this.combo++;
           if (this.combo > this.maxCombo) this.maxCombo = this.combo;
 
-          const timeBonus = Math.ceil(Math.max(0, this.roundDuration - this.roundElapsed) * 12);
-          const gainedScore = 100 + timeBonus + (this.combo - 1) * 25;
+          // 反應秒數越短（3秒/2秒）額外速度加成越高
+          const speedMultiplier = this.roundDuration <= 2 ? 1.6 : (this.roundDuration <= 3 ? 1.3 : 1.0);
+          const timeBonus = Math.ceil(Math.max(0, this.roundDuration - this.roundElapsed) * 18 * speedMultiplier);
+          const gainedScore = Math.round((100 + timeBonus + (this.combo - 1) * 20) * speedMultiplier);
           this.score += gainedScore;
 
-          this.levelCorrectCount++;
+          this.subStageCorrectCount++;
           this.totalCorrectCount++;
 
           this.sound.playSliceCorrect(this.combo);
@@ -1622,33 +1716,9 @@
             }
           });
 
-          this.updateHUD();
-
-          const levelCfg = this.levels[this.currentLevelIdx];
-          if (this.levelCorrectCount >= levelCfg.targetCorrect) {
-            setTimeout(() => {
-              if (this.state !== 'PLAYING') return;
-              if (this.currentLevelIdx + 1 < this.levels.length) {
-                this.currentLevelIdx++;
-                this.levelCorrectCount = 0;
-                this.updateHUD();
-                this.showStageIntro(this.currentLevelIdx, () => {
-                  this.state = 'PLAYING';
-                  this.spawnNextQuestionRound();
-                });
-              } else {
-                this.endGame(true);
-              }
-            }, 620);
-          } else {
-            setTimeout(() => {
-              if (this.state === 'PLAYING') {
-                this.spawnNextQuestionRound();
-              }
-            }, 580);
-          }
+          this.advanceQuestionOrStage(520);
         } else {
-          // 切錯水果：高亮揭示正確答案水果並扣 1 顆愛心
+          // 切錯水果：扣 1 顆愛心並繼續推進本小關下一題（若還有愛心）
           this.handleMistake(fruit.x, fruit.y, `答錯了！答案是 ${this.currentQuestion.answer}`, false);
         }
       }
@@ -1656,7 +1726,7 @@
       handleMistake(x, y, message, isTimeout = false) {
         this.roundActive = false;
         if (isTimeout) {
-          this.totalAttempts++;
+          this.totalCompletedCount++;
         }
         this.combo = 0;
         this.lives = Math.max(0, this.lives - 1);
@@ -1665,7 +1735,7 @@
         this.triggerDamageEffect();
         this.spawnFloatingText(x, y, message, '#ff5252');
 
-        // 高亮顯示正確答案的水果，並讓所有剩餘水果緩緩落幕
+        // 高亮揭示正確答案水果
         this.fruits.forEach(f => {
           if (!f.sliced) {
             if (f.isCorrect) {
@@ -1684,14 +1754,43 @@
         if (this.lives <= 0) {
           setTimeout(() => {
             this.endGame(false);
-          }, 800);
+          }, 780);
         } else {
-          setTimeout(() => {
-            if (this.state === 'PLAYING') {
-              this.spawnNextQuestionRound();
-            }
-          }, 950);
+          this.advanceQuestionOrStage(850);
         }
+      }
+
+      /**
+       * 推進小關卡內題號，滿 9 題則切換至下一小關或完成全部 81 題
+       */
+      advanceQuestionOrStage(delayMs) {
+        this.subStageQuestionIdx++;
+        this.updateHUD();
+
+        const stageCfg = this.stages[this.currentStageIdx];
+
+        setTimeout(() => {
+          if (this.state !== 'PLAYING') return;
+
+          if (this.subStageQuestionIdx >= stageCfg.questionCount) {
+            // 當前小關卡 9 題完成
+            if (this.currentStageIdx + 1 < this.stages.length) {
+              this.currentStageIdx++;
+              this.subStageQuestionIdx = 0;
+              this.subStageCorrectCount = 0;
+              this.updateHUD();
+              this.showStageIntro(this.currentStageIdx, false, () => {
+                this.state = 'PLAYING';
+                this.spawnNextQuestionRound();
+              });
+            } else {
+              // 全部 9 小關共 81 題全數完成！
+              this.endGame(true);
+            }
+          } else {
+            this.spawnNextQuestionRound();
+          }
+        }, delayMs);
       }
 
       triggerDamageEffect() {
@@ -1761,10 +1860,21 @@
           comboBadge.classList.add('hidden');
         }
 
-        const levelCfg = this.levels[this.currentLevelIdx];
-        document.getElementById('levelLabel').textContent = `第 ${levelCfg.level} 關`;
-        document.getElementById('progressLabel').textContent = `${this.levelCorrectCount}/${levelCfg.targetCorrect}`;
-        const pct = Math.min(100, (this.levelCorrectCount / levelCfg.targetCorrect) * 100);
+        const stageCfg = this.stages[this.currentStageIdx];
+        const currentQDisplay = Math.min(this.subStageQuestionIdx + 1, stageCfg.questionCount);
+
+        document.getElementById('levelLabel').textContent = stageCfg.mainTitle;
+        document.getElementById('subStageLabel').textContent = stageCfg.subCode;
+        document.getElementById('progressLabel').textContent = `${currentQDisplay}/${stageCfg.questionCount}`;
+
+        const timeBadge = document.getElementById('stageTimeBadge');
+        timeBadge.textContent = `⏱ ${stageCfg.duration}秒`;
+        timeBadge.className = 'time-pill' +
+          (stageCfg.duration <= 2 ? ' turbo' : (stageCfg.duration <= 3 ? ' fast' : ''));
+
+        document.getElementById('totalProgressLabel').textContent = `總進度 ${this.totalCompletedCount}/81`;
+
+        const pct = Math.min(100, (this.subStageQuestionIdx / stageCfg.questionCount) * 100);
         document.getElementById('levelProgressBar').style.width = `${pct}%`;
 
         this.renderLivesUI();
@@ -1780,25 +1890,26 @@
         if (isVictory) {
           this.sound.playVictory();
           document.getElementById('endIcon').textContent = '🏆';
-          document.getElementById('endTitle').textContent = '恭喜全破通關！';
-          document.getElementById('endSubtitle').textContent = '三關修煉圓滿完成，你是九九乘法表水果宗師！';
+          document.getElementById('endTitle').textContent = '恭喜 81 題全破通關！';
+          document.getElementById('endSubtitle').textContent = '三大關九小試煉全部制霸，你是九九乘法表水果宗師！';
         } else {
           document.getElementById('endIcon').textContent = '💥';
           document.getElementById('endTitle').textContent = '挑戰失敗！';
-          document.getElementById('endSubtitle').textContent = '失誤已達 5 次，再接再厲重新拔刀吧！';
+          document.getElementById('endSubtitle').textContent = `止步於 ${this.stages[this.currentStageIdx].subCode} 小關，失誤已達 5 次，再接再厲！`;
         }
 
-        const accuracy = this.totalAttempts > 0
-          ? Math.round((this.totalCorrectCount / this.totalAttempts) * 100)
+        const accuracy = this.totalCompletedCount > 0
+          ? Math.round((this.totalCorrectCount / this.totalCompletedCount) * 100)
           : 0;
 
         document.getElementById('finalScore').textContent = this.score.toLocaleString();
-        document.getElementById('finalCorrect').textContent = `${this.totalCorrectCount} 題`;
+        document.getElementById('finalCorrect').textContent = `${this.totalCorrectCount} / 81`;
         document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
+        document.getElementById('finalLives').textContent = `${this.lives} ❤️`;
       }
 
       update(dt) {
-        // 5 秒倒數計時器更新
+        // 動態秒數 (4s / 3s / 2s) 倒數計時器更新
         if (this.state === 'PLAYING' && this.roundActive) {
           this.roundElapsed += dt;
           const remaining = Math.max(0, this.roundDuration - this.roundElapsed);
