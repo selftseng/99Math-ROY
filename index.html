@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="九九乘法表水果忍者 - 橫幅互動式數學切水果闖關遊戲，支援桌機滑鼠與平板/手機觸控滑動揮刀與點擊射擊。" />
+  <title>九九乘法表水果忍者 | Multiplication Fruit Ninja</title>
+  <style>
+    /* ==========================================================================
+       全域重置與橫幅全螢幕佈局 (100% 自包含 CSS，無需外部 CDN 即可部署於 GitHub Pages)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #160a05;
+      color: #fff8eb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      touch-action: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 直立窄螢幕提示條 */
+    .portrait-hint {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.9rem;
+      margin-bottom: 0.5rem;
+      background: #2e160b;
+      border: 1px solid #8c5228;
+      border-radius: 9999px;
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    @media (orientation: portrait) and (max-width: 768px) {
+      .portrait-hint {
+        display: flex;
+      }
+      .landscape-stage {
+        width: 100vw !important;
+        height: 62vw !important;
+        max-height: 90vh !important;
+      }
+    }
+
+    /* 橫幅遊戲主舞台外框 */
+    .landscape-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 224, 178, 0.14) 0%, rgba(36, 18, 11, 0.8) 80%),
+        repeating-linear-gradient(
+          90deg,
+          #4a2818 0px,
+          #56301d 38px,
+          #422214 40px,
+          #5c3420 82px,
+          #3e2012 84px
+        );
+    }
+
+    /* 受傷紅色閃光遮罩 */
+    .damage-flash-layer {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background-color: #dc2626;
+      opacity: 0;
+      z-index: 30;
+    }
+
+    @keyframes damageFlash {
+      0% { opacity: 0.62; }
+      100% { opacity: 0; }
+    }
+
+    .damage-overlay {
+      animation: damageFlash 0.48s ease-out forwards;
+    }
+
+    /* 螢幕震動動畫 */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-10px, 6px); }
+      30% { transform: translate(10px, -6px); }
+      45% { transform: translate(-8px, -5px); }
+      60% { transform: translate(8px, 5px); }
+      75% { transform: translate(-4px, 3px); }
+    }
+
+    .shake {
+      animation: screenShake 0.4s cubic-bezier(.36, .07, .19, .97) both;
+    }
+
+    /* ==========================================================================
+       頂部 HUD 資訊列：嚴格佔據畫面高度 1/6 (16.6667%)
+       ========================================================================== */
+    .top-hud-bar {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      height: 16.6667%;
+      min-height: 62px;
+      padding: 0 3vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      background: linear-gradient(180deg, #5c2e16 0%, #3d1c0c 100%);
+      border-bottom: 4px solid #240e04;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 220, 175, 0.25);
+    }
+
+    .hud-zone-left {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .hud-zone-center {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hud-zone-right {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    .hud-box {
+      background: rgba(41, 17, 6, 0.92);
+      border: 2px solid #8c5228;
+      border-radius: 0.85rem;
+      padding: 0.35rem 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .level-col, .score-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .level-header {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .level-label {
+      font-size: clamp(0.8rem, 1.4vw, 1.05rem);
+      font-weight: 900;
+      color: #fcd34d;
+      white-space: nowrap;
+    }
+
+    .progress-pill {
+      font-size: clamp(0.68rem, 1.1vw, 0.82rem);
+      font-weight: 800;
+      color: #fef3c7;
+      background: #4a220e;
+      padding: 0.1rem 0.45rem;
+      border-radius: 0.4rem;
+      white-space: nowrap;
+    }
+
+    .level-bar-track {
+      width: clamp(4.2rem, 7vw, 6.5rem);
+      height: 0.38rem;
+      background: #170903;
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-top: 0.25rem;
+      border: 1px solid #5e3214;
+    }
+
+    .level-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fbbf24, #a3e635);
+      transition: width 0.3s ease;
+    }
+
+    .hud-divider {
+      width: 2px;
+      height: 1.85rem;
+      background: #6e3a19;
+    }
+
+    .score-header {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .score-caption {
+      font-size: clamp(0.65rem, 1vw, 0.8rem);
+      font-weight: 800;
+      color: rgba(253, 230, 138, 0.8);
+      letter-spacing: 0.04em;
+    }
+
+    .combo-badge {
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: #fcd34d;
+      color: #7f1d1d;
+      padding: 0.05rem 0.4rem;
+      border-radius: 9999px;
+    }
+
+    .score-value {
+      font-size: clamp(1.1rem, 2.2vw, 1.75rem);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 日式木牌質感 */
+    .wood-plaque {
+      background: linear-gradient(180deg, #e5b87b 0%, #c68b47 52%, #a66c2e 100%);
+      border: 4px solid #4a2511;
+      box-shadow:
+        0 6px 0 #381a0a,
+        0 12px 22px rgba(0, 0, 0, 0.55),
+        inset 0 2px 4px rgba(255, 245, 220, 0.65);
+    }
+
+    .question-plaque {
+      border-radius: 1rem;
+      padding: 0.3rem clamp(1.1rem, 3.2vw, 2.4rem);
+      min-width: clamp(135px, 19vw, 250px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .question-text {
+      font-size: clamp(1.55rem, 3.6vw, 2.85rem);
+      font-weight: 900;
+      color: #240d02;
+      letter-spacing: 0.05em;
+      line-height: 1.05;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lives-container {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.15rem, 0.45vw, 0.35rem);
+    }
+
+    .heart-icon {
+      font-size: clamp(1rem, 1.8vw, 1.45rem);
+      line-height: 1;
+      transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    .heart-icon.lost {
+      transform: scale(0.75);
+      opacity: 0.3;
+      filter: grayscale(1);
+    }
+
+    .hud-mute-btn {
+      background: rgba(41, 17, 6, 0.92);
+      border: 2px solid #8c5228;
+      border-radius: 0.85rem;
+      padding: 0.42rem 0.65rem;
+      color: #fef3c7;
+      font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .hud-mute-btn:hover {
+      background: #4a220e;
+    }
+
+    .hud-mute-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* 頂部 HUD 底緣的 5 秒倒數進度條 */
+    .timer-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: #1c0a03;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #34d399, #a3e635);
+      transition: background 0.2s ease;
+    }
+
+    .timer-fill.warn {
+      background: linear-gradient(90deg, #fbbf24, #f97316);
+    }
+
+    .timer-fill.danger {
+      background: linear-gradient(90deg, #ef4444, #e11d48);
+    }
+
+    /* ==========================================================================
+       下方遊戲主畫布區域：佔據畫面高度 5/6 (83.3333%)
+       ========================================================================== */
+    .playfield-area {
+      position: relative;
+      width: 100%;
+      height: 83.3333%;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* ==========================================================================
+       彈窗與狀態覆蓋層 (開始畫面 / 關卡提示 / 遊戲結算)
+       ========================================================================== */
+    .overlay-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.64);
+      backdrop-filter: blur(3px);
+    }
+
+    .stage-banner-wrap {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .modal-card {
+      border-radius: 1.5rem;
+      max-width: 44rem;
+      width: 100%;
+      padding: clamp(1rem, 2.5vw, 1.75rem);
+      text-align: center;
+      color: #2b1104;
+      max-height: 94vh;
+      overflow-y: auto;
+    }
+
+    .modal-card.compact {
+      max-width: 28rem;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      background: #991b1b;
+      color: #fef3c7;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.2rem 0.85rem;
+      border-radius: 9999px;
+      border: 1px solid #fcd34d;
+      margin-bottom: 0.45rem;
+    }
+
+    .modal-title {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.45rem, 3.2vw, 2.25rem);
+      font-weight: 900;
+      color: #240b01;
+      line-height: 1.15;
+    }
+
+    .modal-subtitle {
+      margin: 0 0 0.9rem;
+      font-size: clamp(0.82rem, 1.4vw, 0.98rem);
+      font-weight: 700;
+      color: #4d220a;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+      text-align: left;
+    }
+
+    .level-card {
+      background: rgba(247, 223, 185, 0.95);
+      border: 2px solid #784218;
+      border-radius: 0.85rem;
+      padding: 0.65rem 0.75rem;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .level-card-tag {
+      font-size: 0.74rem;
+      font-weight: 900;
+    }
+
+    .level-card-tag.lv1 { color: #065f46; }
+    .level-card-tag.lv2 { color: #92400e; }
+    .level-card-tag.lv3 { color: #991b1b; }
+
+    .level-card-main {
+      font-size: clamp(0.88rem, 1.5vw, 1.05rem);
+      font-weight: 900;
+      color: #2b1104;
+      margin: 0.15rem 0;
+    }
+
+    .level-card-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #5c2c0e;
+    }
+
+    .rules-strip {
+      background: #3d1c0a;
+      color: #fef3c7;
+      border: 1px solid #6e3818;
+      border-radius: 0.85rem;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .wood-btn {
+      background: linear-gradient(180deg, #ff7e29 0%, #e65100 100%);
+      border: 3px solid #4a1c06;
+      border-radius: 1rem;
+      padding: 0.65rem 1.85rem;
+      font-size: clamp(1rem, 1.8vw, 1.25rem);
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow:
+        0 5px 0 #4a1c06,
+        0 10px 18px rgba(0, 0, 0, 0.45),
+        inset 0 2px 3px rgba(255, 230, 190, 0.6);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+
+    .wood-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .wood-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #4a1c06, 0 4px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .wood-btn-green {
+      width: 100%;
+      background: linear-gradient(180deg, #43a047 0%, #2e7d32 100%);
+      border: 3px solid #143d17;
+      border-radius: 1rem;
+      padding: 0.75rem 1.5rem;
+      font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow:
+        0 5px 0 #143d17,
+        0 10px 18px rgba(0, 0, 0, 0.45),
+        inset 0 2px 3px rgba(210, 255, 210, 0.55);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+
+    .wood-btn-green:hover {
+      filter: brightness(1.08);
+    }
+
+    .wood-btn-green:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #143d17, 0 4px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .secondary-btn {
+      background: #4a2411;
+      border: 2px solid #8c5228;
+      border-radius: 1rem;
+      padding: 0.7rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fef3c7;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background: #5e2f17;
+    }
+
+    /* 結算數據面板 */
+    .stats-grid {
+      background: #f7dfb9;
+      border: 2px solid #784218;
+      border-radius: 1rem;
+      padding: 0.75rem 0.5rem;
+      margin-bottom: 1.15rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .stat-cell:nth-child(2) {
+      border-left: 1px solid #c4955e;
+      border-right: 1px solid #c4955e;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #6e3814;
+    }
+
+    .stat-val {
+      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+      font-weight: 900;
+      color: #2b1104;
+      margin-top: 0.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-val.green { color: #047857; }
+    .stat-val.amber { color: #b45309; }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .end-icon {
+      font-size: 3rem;
+      margin-bottom: 0.35rem;
+      animation: gentleFloat 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 窄直螢幕提示 -->
+  <div class="portrait-hint">
+    <span>📱</span>
+    <span>建議將手機橫放，享受全螢幕橫幅最佳揮刀手感！</span>
+  </div>
+
+  <!-- 橫幅遊戲主舞台 -->
+  <div id="gameContainer" class="landscape-stage">
+
+    <!-- 受傷紅色閃光遮罩 -->
+    <div id="damageOverlay" class="damage-flash-layer"></div>
+
+    <!-- =====================================================================
+         頂部 HUD 資訊列：嚴格佔據畫面高度 1/6 (16.6667%)
+         左：分數 / 關卡與進度 ｜ 中：純算式題目 (如 2 × 2 =) ｜ 右：5顆愛心與音效鈕
+         ===================================================================== -->
+    <header id="hudLayer" class="top-hud-bar">
+      <!-- 左側：關卡、答題進度與分數 -->
+      <div class="hud-zone-left">
+        <div class="hud-box">
+          <div class="level-col">
+            <div class="level-header">
+              <span id="levelLabel" class="level-label">第 1 關</span>
+              <span id="progressLabel" class="progress-pill">0/5</span>
+            </div>
+            <div class="level-bar-track">
+              <div id="levelProgressBar" class="level-bar-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-divider"></div>
+
+          <div class="score-col">
+            <div class="score-header">
+              <span class="score-caption">分數</span>
+              <span id="comboBadge" class="combo-badge hidden">2x</span>
+            </div>
+            <div id="scoreText" class="score-value">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中央：九九乘法題目木牌 (僅顯示如 2 × 2 =) -->
+      <div class="hud-zone-center">
+        <div class="wood-plaque question-plaque">
+          <div id="questionText" class="question-text">2 × 2 =</div>
+        </div>
+      </div>
+
+      <!-- 右側：剩餘 5 顆機會愛心 + 音效開關 -->
+      <div class="hud-zone-right">
+        <div class="hud-box" style="padding: 0.35rem 0.65rem;">
+          <div id="livesContainer" class="lives-container" aria-label="剩餘機會"></div>
+        </div>
+        <button id="muteBtnHud" class="hud-mute-btn" title="切換音效" aria-label="切換音效">
+          <span id="muteIconHud">🔊</span>
+        </button>
+      </div>
+
+      <!-- 底部緊貼的 5 秒倒數進度條 -->
+      <div class="timer-track">
+        <div id="timerBar" class="timer-fill"></div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         下方遊戲主畫布區域：佔據畫面高度 5/6 (83.3333%)
+         ===================================================================== -->
+    <main id="playfieldArea" class="playfield-area">
+      <canvas id="gameCanvas"></canvas>
+    </main>
+
+    <!-- 開始畫面 Overlay -->
+    <div id="startScreen" class="overlay-backdrop">
+      <div class="wood-plaque modal-card">
+        <div class="pill-tag">⚔️ 橫幅數學道場 ⚔️</div>
+        <h1 class="modal-title">九九乘法表水果忍者</h1>
+        <p class="modal-subtitle">
+          看準上方題目（如 2 × 2 =），在 5 秒內滑動刀光切開或點擊正確答案的水果！
+        </p>
+
+        <div class="level-grid">
+          <div class="level-card">
+            <div class="level-card-tag lv1">第一關・初入道場</div>
+            <div class="level-card-main">拋出 3 個水果</div>
+            <div class="level-card-sub">答對 5 題晉級</div>
+          </div>
+          <div class="level-card">
+            <div class="level-card-tag lv2">第二關・疾風劍客</div>
+            <div class="level-card-main">拋出 4 個水果</div>
+            <div class="level-card-sub">答對 5 題晉級</div>
+          </div>
+          <div class="level-card">
+            <div class="level-card-tag lv3">第三關・乘法宗師</div>
+            <div class="level-card-main">拋出 5 個水果</div>
+            <div class="level-card-sub">答對 5 題全破</div>
+          </div>
+        </div>
+
+        <div class="rules-strip">
+          <span>🗡️ 滑動切開或點擊射擊</span>
+          <span>⏱️ 水果停留 5 秒</span>
+          <span>❤️ 最多失誤 5 次</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="startBtn" class="wood-btn">開始拔刀挑戰！</button>
+          <button id="muteBtnStart" class="secondary-btn">🔊 音效：開啟</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 關卡轉場提示 Overlay -->
+    <div id="stageBanner" class="stage-banner-wrap hidden">
+      <div class="wood-plaque modal-card compact">
+        <div id="stageBadgeText" class="pill-tag" style="background: #fcd34d; color: #3b1503; border-color: #4a2511;">
+          關卡 1 / 3
+        </div>
+        <h2 id="stageTitleText" class="modal-title">第一關：初入道場</h2>
+        <p id="stageDescText" class="modal-subtitle" style="margin-bottom: 0;">
+          每次拋出 3 個水果，答對 5 題過關！
+        </p>
+      </div>
+    </div>
+
+    <!-- 遊戲結算畫面 Overlay -->
+    <div id="endScreen" class="overlay-backdrop hidden">
+      <div class="wood-plaque modal-card compact">
+        <div id="endIcon" class="end-icon">🏆</div>
+        <h2 id="endTitle" class="modal-title">恭喜全破通關！</h2>
+        <p id="endSubtitle" class="modal-subtitle">
+          三關修煉圓滿完成，你是九九乘法表水果宗師！
+        </p>
+
+        <div class="stats-grid">
+          <div class="stat-cell">
+            <div class="stat-label">最終得分</div>
+            <div id="finalScore" class="stat-val">0</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">答對題數</div>
+            <div id="finalCorrect" class="stat-val green">0 題</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-label">答題正確率</div>
+            <div id="finalAccuracy" class="stat-val amber">100%</div>
+          </div>
+        </div>
+
+        <button id="restartBtn" class="wood-btn-green">🔄 再玩一次</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * Web Audio API 即時音效合成引擎 (零外部音檔依賴，離線與 GitHub Pages 完美支援)
+     * ============================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.lastSwipeTime = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playSwipe() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        if (now - this.lastSwipeTime < 0.13) return;
+        this.lastSwipeTime = now;
+
+        const duration = 0.13;
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(950, now);
+        filter.frequency.exponentialRampToValueAtTime(2400, now + 0.07);
+        filter.frequency.exponentialRampToValueAtTime(600, now + duration);
+        filter.Q.value = 2.4;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playThrow(count = 3) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        for (let i = 0; i < Math.min(count, 5); i++) {
+          const t = now + i * 0.04;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(200 + i * 25, t);
+          osc.frequency.exponentialRampToValueAtTime(430 + i * 35, t + 0.13);
+
+          gain.gain.setValueAtTime(0.055, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.15);
+        }
+      }
+
+      playSliceCorrect(combo = 1) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+
+        const oscCut = this.ctx.createOscillator();
+        const gainCut = this.ctx.createGain();
+        oscCut.type = 'triangle';
+        oscCut.frequency.setValueAtTime(760, now);
+        oscCut.frequency.exponentialRampToValueAtTime(140, now + 0.09);
+        gainCut.gain.setValueAtTime(0.28, now);
+        gainCut.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+        oscCut.connect(gainCut);
+        gainCut.connect(this.ctx.destination);
+        oscCut.start(now);
+        oscCut.stop(now + 0.11);
+
+        const boost = Math.min(combo - 1, 6) * 35;
+        [523.25 + boost, 659.25 + boost, 783.99 + boost].forEach((freq, idx) => {
+          const t = now + idx * 0.05;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.005, t + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.24);
+        });
+      }
+
+      playWrong() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.linearRampToValueAtTime(92, now + 0.34);
+
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.008, now + 0.36);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      }
+
+      playVictory() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const t = now + i * 0.1;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.2, t);
+          gain.gain.exponentialRampToValueAtTime(0.005, t + 0.36);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.38);
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 向量水果繪製模組 (西瓜、橘子、蘋果、草莓、奇異果、鳳梨、葡萄、香蕉)
+     * ============================================================================
+     */
+    const FRUIT_TYPES = [
+      { id: 'watermelon', name: '西瓜', juiceColor: '#ff3b5c' },
+      { id: 'orange',     name: '橘子', juiceColor: '#ffa726' },
+      { id: 'apple',      name: '蘋果', juiceColor: '#ff5252' },
+      { id: 'strawberry', name: '草莓', juiceColor: '#ff4081' },
+      { id: 'kiwi',       name: '奇異果', juiceColor: '#9ccc65' },
+      { id: 'pineapple',  name: '鳳梨', juiceColor: '#ffd54f' },
+      { id: 'grape',      name: '葡萄', juiceColor: '#ab47bc' },
+      { id: 'banana',     name: '香蕉', juiceColor: '#ffee58' }
+    ];
+
+    function drawFruitShape(ctx, typeId, radius, halfSide = 0, highlightCorrect = false) {
+      ctx.save();
+
+      // 若答錯/超時揭示正確答案水果，繪製金色光環提示
+      if (highlightCorrect && halfSide === 0) {
+        ctx.save();
+        ctx.shadowColor = '#fde047';
+        ctx.shadowBlur = 24;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.16, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (halfSide !== 0) {
+        ctx.beginPath();
+        if (halfSide === -1) {
+          ctx.rect(-radius * 1.6, -radius * 1.6, radius * 1.6, radius * 3.2);
+        } else {
+          ctx.rect(0, -radius * 1.6, radius * 1.6, radius * 3.2);
+        }
+        ctx.clip();
+      }
+
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.36)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 6;
+
+      switch (typeId) {
+        case 'watermelon': {
+          const grad = ctx.createRadialGradient(-radius * 0.25, -radius * 0.25, radius * 0.1, 0, 0, radius);
+          grad.addColorStop(0, '#66bb6a');
+          grad.addColorStop(0.7, '#2e7d32');
+          grad.addColorStop(1, '#1b5e20');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.strokeStyle = '#144418';
+          ctx.lineWidth = radius * 0.11;
+          for (const offset of [-0.45, 0, 0.45]) {
+            ctx.beginPath();
+            ctx.arc(offset * radius * 0.7, 0, radius * 0.88, -Math.PI * 0.42, Math.PI * 0.42);
+            ctx.stroke();
+          }
+          break;
+        }
+
+        case 'apple': {
+          const grad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.3, radius * 0.1, 0, 0, radius);
+          grad.addColorStop(0, '#ff6b6b');
+          grad.addColorStop(0.65, '#d63031');
+          grad.addColorStop(1, '#8e1919');
+          ctx.fillStyle = grad;
+
+          ctx.beginPath();
+          ctx.moveTo(0, -radius * 0.82);
+          ctx.bezierCurveTo(radius * 0.65, -radius * 1.12, radius * 1.15, -radius * 0.35, radius * 0.92, radius * 0.45);
+          ctx.bezierCurveTo(radius * 0.72, radius * 0.98, radius * 0.25, radius * 1.02, 0, radius * 0.85);
+          ctx.bezierCurveTo(-radius * 0.25, radius * 1.02, -radius * 0.72, radius * 0.98, -radius * 0.92, radius * 0.45);
+          ctx.bezierCurveTo(-radius * 1.15, -radius * 0.35, -radius * 0.65, -radius * 1.12, 0, -radius * 0.82);
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.strokeStyle = '#5d4037';
+          ctx.lineWidth = radius * 0.1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, -radius * 0.78);
+          ctx.quadraticCurveTo(radius * 0.08, -radius * 1.12, radius * 0.18, -radius * 1.18);
+          ctx.stroke();
+
+          ctx.fillStyle = '#43a047';
+          ctx.beginPath();
+          ctx.ellipse(radius * 0.28, -radius * 0.98, radius * 0.26, radius * 0.12, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+
+        case 'orange': {
+          const grad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.3, radius * 0.1, 0, 0, radius);
+          grad.addColorStop(0, '#ffcc80');
+          grad.addColorStop(0.55, '#fb8c00');
+          grad.addColorStop(1, '#e65100');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 0.96, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.fillStyle = 'rgba(191, 54, 12, 0.35)';
+          for (let i = 0; i < 10; i++) {
+            const ang = (i / 10) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(Math.cos(ang) * radius * 0.65, Math.sin(ang) * radius * 0.65, radius * 0.04, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#2e7d32';
+          ctx.beginPath();
+          ctx.arc(0, -radius * 0.88, radius * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+
+        case 'banana': {
+          const grad = ctx.createRadialGradient(-radius * 0.2, -radius * 0.2, radius * 0.1, 0, 0, radius);
+          grad.addColorStop(0, '#fff59d');
+          grad.addColorStop(0.65, '#fdd835');
+          grad.addColorStop(1, '#f57f17');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 0.94, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.strokeStyle = '#fbc02d';
+          ctx.lineWidth = radius * 0.16;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 0.82, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+          break;
+        }
+
+        case 'strawberry': {
+          const grad = ctx.createRadialGradient(-radius * 0.25, -radius * 0.25, radius * 0.1, 0, 0, radius);
+          grad.addColorStop(0, '#ff80ab');
+          grad.addColorStop(0.6, '#e91e63');
+          grad.addColorStop(1, '#ad1457');
+          ctx.fillStyle = grad;
+
+          ctx.beginPath();
+          ctx.moveTo(0, radius * 1.02);
+          ctx.bezierCurveTo(radius * 0.88, radius * 0.55, radius * 1.08, -radius * 0.45, radius * 0.55, -radius * 0.82);
+          ctx.quadraticCurveTo(0, -radius * 0.96, -radius * 0.55, -radius * 0.82);
+          ctx.bezierCurveTo(-radius * 1.08, -radius * 0.45, -radius * 0.88, radius * 0.55, 0, radius * 1.02);
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.fillStyle = '#43a047';
+          ctx.beginPath();
+          ctx.moveTo(0, -radius * 0.65);
+          ctx.lineTo(radius * 0.52, -radius * 0.92);
+          ctx.lineTo(radius * 0.2, -radius * 0.65);
+          ctx.lineTo(0, -radius * 1.05);
+          ctx.lineTo(-radius * 0.2, -radius * 0.65);
+          ctx.lineTo(-radius * 0.52, -radius * 0.92);
+          ctx.closePath();
+          ctx.fill();
+          break;
+        }
+
+        case 'pineapple': {
+          const grad = ctx.createRadialGradient(-radius * 0.25, -radius * 0.25, radius * 0.1, 0, 0, radius);
+          grad.addColorStop(0, '#ffe082');
+          grad.addColorStop(0.65, '#ffb300');
+          grad.addColorStop(1, '#e65100');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(0, radius * 0.06, radius * 0.88, radius * 0.96, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.fillStyle = '#2e7d32';
+          ctx.beginPath();
+          ctx.moveTo(-radius * 0.4, -radius * 0.78);
+          ctx.lineTo(-radius * 0.25, -radius * 1.24);
+          ctx.lineTo(0, -radius * 0.92);
+          ctx.lineTo(0, -radius * 1.32);
+          ctx.lineTo(radius * 0.18, -radius * 0.92);
+          ctx.lineTo(radius * 0.35, -radius * 1.2);
+          ctx.lineTo(radius * 0.42, -radius * 0.78);
+          ctx.closePath();
+          ctx.fill();
+          break;
+        }
+
+        case 'kiwi': {
+          ctx.fillStyle = '#6d4c41';
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.fillStyle = '#9ccc65';
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 0.86, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#f1f8e9';
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+
+        case 'grape':
+        default: {
+          const grad = ctx.createRadialGradient(-radius * 0.25, -radius * 0.25, radius * 0.1, 0, 0, radius);
+          grad.addColorStop(0, '#ce93d8');
+          grad.addColorStop(0.65, '#8e24aa');
+          grad.addColorStop(1, '#4a148c');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 0.95, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.fillStyle = '#43a047';
+          ctx.beginPath();
+          ctx.ellipse(radius * 0.22, -radius * 0.95, radius * 0.28, radius * 0.14, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+      }
+
+      // 立體高光反光點
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(-radius * 0.34, -radius * 0.36, radius * 0.24, radius * 0.13, -0.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 數字清晰底盤
+      const badgeRadius = radius * 0.62;
+      ctx.fillStyle = highlightCorrect ? '#fef08a' : 'rgba(255, 252, 242, 0.94)';
+      ctx.beginPath();
+      ctx.arc(0, 0, badgeRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = highlightCorrect ? '#b45309' : 'rgba(74, 37, 17, 0.38)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * 九九乘法表水果忍者主遊戲邏輯控制器
+     * ============================================================================
+     */
+    class MathFruitNinjaGame {
+      constructor() {
+        this.playfield = document.getElementById('playfieldArea');
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.sound = new SoundEngine();
+
+        // 三關難度定義：第 1 關 3 個水果、第 2 關 4 個水果、第 3 關 5 個水果
+        this.levels = [
+          { level: 1, title: '第一關：初入道場', fruitCount: 3, targetCorrect: 5 },
+          { level: 2, title: '第二關：疾風劍客', fruitCount: 4, targetCorrect: 5 },
+          { level: 3, title: '第三關：乘法宗師', fruitCount: 5, targetCorrect: 5 }
+        ];
+
+        // 遊戲狀態
+        this.state = 'START';
+        this.currentLevelIdx = 0;
+        this.levelCorrectCount = 0;
+        this.totalCorrectCount = 0;
+        this.totalAttempts = 0;
+        this.score = 0;
+        this.combo = 0;
+        this.maxCombo = 0;
+        this.lives = 5;
+        this.maxLives = 5;
+
+        // 每題限制與水果停留時間：嚴格 5.0 秒
+        this.roundDuration = 5.0;
+        this.roundElapsed = 0;
+        this.roundActive = false;
+        this.currentQuestion = { a: 2, b: 2, answer: 4 };
+        this.lastQuestionKey = '';
+        this.usedQuestionKeys = new Set();
+
+        // 場上動態實體
+        this.fruits = [];
+        this.slicedHalves = [];
+        this.particles = [];
+        this.floatingTexts = [];
+        this.bladeTrail = [];
+
+        // 指標輸入狀態
+        this.isPointerDown = false;
+        this.lastPointer = null;
+
+        this.width = this.playfield.clientWidth || window.innerWidth;
+        this.height = this.playfield.clientHeight || window.innerHeight * 0.8333;
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        this.lastFrameTime = performance.now();
+
+        this.bindUI();
+        this.bindCanvasEvents();
+        this.resizeCanvas();
+        this.renderLivesUI();
+
+        window.addEventListener('resize', () => this.resizeCanvas());
+      }
+
+      resizeCanvas() {
+        const rect = this.playfield.getBoundingClientRect();
+        this.width = Math.max(240, rect.width);
+        this.height = Math.max(160, rect.height);
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = this.width * this.dpr;
+        this.canvas.height = this.height * this.dpr;
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      }
+
+      bindUI() {
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const muteBtnStart = document.getElementById('muteBtnStart');
+        const muteBtnHud = document.getElementById('muteBtnHud');
+
+        startBtn.addEventListener('click', () => {
+          this.sound.init();
+          this.startGame();
+        });
+
+        restartBtn.addEventListener('click', () => {
+          this.sound.init();
+          this.startGame();
+        });
+
+        const handleMuteToggle = () => {
+          const isMuted = this.sound.toggleMute();
+          muteBtnStart.textContent = isMuted ? '🔇 音效：靜音' : '🔊 音效：開啟';
+          document.getElementById('muteIconHud').textContent = isMuted ? '🔇' : '🔊';
+        };
+
+        muteBtnStart.addEventListener('click', handleMuteToggle);
+        muteBtnHud.addEventListener('click', handleMuteToggle);
+      }
+
+      bindCanvasEvents() {
+        const getPos = (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          if (e.touches && e.touches.length > 0) {
+            return {
+              x: e.touches[0].clientX - rect.left,
+              y: e.touches[0].clientY - rect.top
+            };
+          }
+          return {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top
+          };
+        };
+
+        const onDown = (e) => {
+          if (this.state !== 'PLAYING') return;
+          e.preventDefault();
+          this.sound.init();
+          this.isPointerDown = true;
+          const pos = getPos(e);
+          this.lastPointer = pos;
+          this.addBladePoint(pos.x, pos.y);
+          // 支援直接點擊射擊水果
+          this.checkPointHit(pos.x, pos.y);
+        };
+
+        const onMove = (e) => {
+          if (this.state !== 'PLAYING') return;
+          if (!this.isPointerDown && e.type === 'mousemove') return;
+          e.preventDefault();
+          const pos = getPos(e);
+          this.addBladePoint(pos.x, pos.y);
+
+          if (this.lastPointer) {
+            const dist = Math.hypot(pos.x - this.lastPointer.x, pos.y - this.lastPointer.y);
+            if (dist > 8) {
+              this.sound.playSwipe();
+            }
+            this.checkSegmentSlice(this.lastPointer, pos);
+          }
+          this.lastPointer = pos;
+        };
+
+        const onUp = () => {
+          this.isPointerDown = false;
+          this.lastPointer = null;
+        };
+
+        this.canvas.addEventListener('mousedown', onDown);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+
+        this.canvas.addEventListener('touchstart', onDown, { passive: false });
+        this.canvas.addEventListener('touchmove', onMove, { passive: false });
+        window.addEventListener('touchend', onUp);
+      }
+
+      addBladePoint(x, y) {
+        this.bladeTrail.push({ x, y, time: performance.now() });
+        if (this.bladeTrail.length > 22) {
+          this.bladeTrail.shift();
+        }
+      }
+
+      startGame() {
+        this.currentLevelIdx = 0;
+        this.levelCorrectCount = 0;
+        this.totalCorrectCount = 0;
+        this.totalAttempts = 0;
+        this.score = 0;
+        this.combo = 0;
+        this.maxCombo = 0;
+        this.lives = this.maxLives;
+        this.lastQuestionKey = '';
+        this.usedQuestionKeys.clear();
+
+        this.fruits = [];
+        this.slicedHalves = [];
+        this.particles = [];
+        this.floatingTexts = [];
+        this.bladeTrail = [];
+
+        document.getElementById('startScreen').classList.add('hidden');
+        document.getElementById('endScreen').classList.add('hidden');
+
+        this.resizeCanvas();
+        this.updateHUD();
+        this.showStageIntro(0, () => {
+          this.state = 'PLAYING';
+          this.spawnNextQuestionRound();
+        });
+      }
+
+      showStageIntro(levelIdx, onComplete) {
+        this.state = 'TRANSITION';
+        const cfg = this.levels[levelIdx];
+        const banner = document.getElementById('stageBanner');
+        document.getElementById('stageBadgeText').textContent = `關卡 ${cfg.level} / 3`;
+        document.getElementById('stageTitleText').textContent = cfg.title;
+        document.getElementById('stageDescText').textContent = `每次拋出 ${cfg.fruitCount} 個水果，5 秒內答對 ${cfg.targetCorrect} 題過關！`;
+
+        banner.classList.remove('hidden');
+        this.sound.playVictory();
+
+        setTimeout(() => {
+          banner.classList.add('hidden');
+          if (onComplete) onComplete();
+        }, 1500);
+      }
+
+      /**
+       * 隨機產生九九乘法表題目 (1~9 × 1~9)，保證連續兩題不重複
+       */
+      generateMultiplicationQuestion(optionCount) {
+        let a, b, answer, key;
+        let safety = 0;
+        do {
+          a = Math.floor(Math.random() * 9) + 1; // 1 ~ 9
+          b = Math.floor(Math.random() * 9) + 1; // 1 ~ 9
+          key = `${a}x${b}`;
+          safety++;
+        } while ((key === this.lastQuestionKey || this.usedQuestionKeys.has(key)) && safety < 50);
+
+        if (this.usedQuestionKeys.size > 60) {
+          this.usedQuestionKeys.clear();
+        }
+        this.lastQuestionKey = key;
+        this.usedQuestionKeys.add(key);
+        answer = a * b;
+
+        // 產生合理且不重複的干擾選項
+        const options = new Set([answer]);
+        const candidates = [
+          a * (b + 1),
+          a * Math.max(1, b - 1),
+          (a + 1) * b,
+          Math.max(1, a - 1) * b,
+          answer + 10,
+          Math.max(1, answer - 10),
+          answer + 2,
+          Math.max(1, answer - 2),
+          a + b
+        ].filter(n => n >= 1 && n <= 81 && n !== answer);
+
+        candidates.sort(() => Math.random() - 0.5);
+        for (const c of candidates) {
+          if (options.size >= optionCount) break;
+          options.add(c);
+        }
+
+        while (options.size < optionCount) {
+          const randVal = Math.floor(Math.random() * 81) + 1;
+          if (randVal !== answer) {
+            options.add(randVal);
+          }
+        }
+
+        return {
+          a,
+          b,
+          answer,
+          options: Array.from(options).sort(() => Math.random() - 0.5)
+        };
+      }
+
+      /**
+       * 拋出新一題的多個水果：精算 5 秒滯空拋物線物理
+       */
+      spawnNextQuestionRound() {
+        if (this.state !== 'PLAYING') return;
+
+        this.resizeCanvas();
+        const levelCfg = this.levels[this.currentLevelIdx];
+        const count = levelCfg.fruitCount;
+        const qData = this.generateMultiplicationQuestion(count);
+
+        this.currentQuestion = qData;
+        this.roundElapsed = 0;
+        this.roundActive = true;
+        this.fruits = [];
+
+        document.getElementById('questionText').textContent = `${qData.a} × ${qData.b} =`;
+
+        const shuffledTypes = [...FRUIT_TYPES].sort(() => Math.random() - 0.5);
+
+        // 依據 5/6 畫布尺寸計算水果半徑，確保寬螢幕與平板手機皆不重疊
+        const baseRadius = Math.max(30, Math.min(54, Math.min(this.height * 0.145, this.width / (count * 2.7))));
+        const marginX = Math.max(baseRadius + 24, this.width * 0.10);
+        const usableWidth = Math.max(140, this.width - marginX * 2);
+
+        const slotIndices = Array.from({ length: count }, (_, i) => i).sort(() => Math.random() - 0.5);
+
+        const topSafeY = baseRadius + 18;
+        const startY = this.height + baseRadius * 0.85;
+
+        // 總停留時間 T = 5.0 秒 (於 t = 2.5s 到達最高點 apexY，於 t = 5.0s 落出底部)
+        const tPeak = this.roundDuration / 2; // 2.5 秒
+
+        qData.options.forEach((val, idx) => {
+          const slot = slotIndices[idx];
+          const fraction = count === 1 ? 0.5 : slot / (count - 1);
+          const peakX = marginX + fraction * usableWidth + (Math.random() - 0.5) * 16;
+
+          // 最高點分布於畫布中上方 18% ~ 38% 區域
+          const heightFactor = 0.18 + (idx % 2) * 0.10 + Math.random() * 0.08;
+          const apexY = Math.max(topSafeY, this.height * heightFactor);
+
+          const deltaY = apexY - startY;
+          const vy = (2 * deltaY) / tPeak;
+          const gravity = -vy / tPeak;
+
+          const startX = peakX + (Math.random() - 0.5) * 70;
+          const vx = (peakX - startX) / tPeak;
+
+          const fruitType = shuffledTypes[idx % shuffledTypes.length];
+
+          this.fruits.push({
+            value: val,
+            isCorrect: val === qData.answer,
+            highlightCorrect: false,
+            type: fruitType,
+            x: startX,
+            y: startY,
+            vx: vx,
+            vy: vy,
+            gravity: gravity,
+            radius: baseRadius,
+            rotation: (Math.random() - 0.5) * 0.4,
+            rotSpeed: (Math.random() - 0.5) * 1.4,
+            sliced: false
+          });
+        });
+
+        this.sound.playThrow(count);
+      }
+
+      checkPointHit(px, py) {
+        if (!this.roundActive) return;
+        for (const fruit of this.fruits) {
+          if (fruit.sliced) continue;
+          const dist = Math.hypot(px - fruit.x, py - fruit.y);
+          if (dist <= fruit.radius * 1.12) {
+            this.sliceFruit(fruit, Math.PI * 0.25);
+            break;
+          }
+        }
+      }
+
+      checkSegmentSlice(p1, p2) {
+        if (!this.roundActive) return;
+        for (const fruit of this.fruits) {
+          if (fruit.sliced) continue;
+          if (this.lineCircleIntersect(p1.x, p1.y, p2.x, p2.y, fruit.x, fruit.y, fruit.radius * 1.05)) {
+            const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+            this.sliceFruit(fruit, angle);
+            break;
+          }
+        }
+      }
+
+      lineCircleIntersect(x1, y1, x2, y2, cx, cy, r) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) {
+          return Math.hypot(cx - x1, cy - y1) <= r;
+        }
+        let t = ((cx - x1) * dx + (cy - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        const closestX = x1 + t * dx;
+        const closestY = y1 + t * dy;
+        return Math.hypot(cx - closestX, cy - closestY) <= r;
+      }
+
+      sliceFruit(fruit, sliceAngle) {
+        fruit.sliced = true;
+        this.roundActive = false;
+        this.totalAttempts++;
+
+        // 一分為二果肉飛散特效
+        const perpAngle = sliceAngle + Math.PI / 2;
+        const splitSpeed = 165;
+        [-1, 1].forEach((side) => {
+          this.slicedHalves.push({
+            type: fruit.type,
+            halfSide: side,
+            x: fruit.x + Math.cos(perpAngle) * side * 8,
+            y: fruit.y + Math.sin(perpAngle) * side * 8,
+            vx: fruit.vx + Math.cos(perpAngle) * side * splitSpeed,
+            vy: fruit.vy - 95,
+            gravity: 800,
+            radius: fruit.radius,
+            rotation: fruit.rotation,
+            rotSpeed: side * (3.3 + Math.random() * 1.4)
+          });
+        });
+
+        this.spawnJuiceParticles(fruit.x, fruit.y, fruit.type.juiceColor, 26);
+
+        if (fruit.isCorrect) {
+          this.combo++;
+          if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+
+          const timeBonus = Math.ceil(Math.max(0, this.roundDuration - this.roundElapsed) * 12);
+          const gainedScore = 100 + timeBonus + (this.combo - 1) * 25;
+          this.score += gainedScore;
+
+          this.levelCorrectCount++;
+          this.totalCorrectCount++;
+
+          this.sound.playSliceCorrect(this.combo);
+          this.spawnFloatingText(
+            fruit.x,
+            fruit.y - 20,
+            `+${gainedScore}${this.combo >= 2 ? ` (${this.combo}連擊!)` : ''}`,
+            '#a3e635'
+          );
+
+          this.fruits.forEach(f => {
+            if (!f.sliced) {
+              f.vy = Math.max(f.vy, 380);
+              f.gravity = 950;
+            }
+          });
+
+          this.updateHUD();
+
+          const levelCfg = this.levels[this.currentLevelIdx];
+          if (this.levelCorrectCount >= levelCfg.targetCorrect) {
+            setTimeout(() => {
+              if (this.state !== 'PLAYING') return;
+              if (this.currentLevelIdx + 1 < this.levels.length) {
+                this.currentLevelIdx++;
+                this.levelCorrectCount = 0;
+                this.updateHUD();
+                this.showStageIntro(this.currentLevelIdx, () => {
+                  this.state = 'PLAYING';
+                  this.spawnNextQuestionRound();
+                });
+              } else {
+                this.endGame(true);
+              }
+            }, 620);
+          } else {
+            setTimeout(() => {
+              if (this.state === 'PLAYING') {
+                this.spawnNextQuestionRound();
+              }
+            }, 580);
+          }
+        } else {
+          // 切錯水果：高亮揭示正確答案水果並扣 1 顆愛心
+          this.handleMistake(fruit.x, fruit.y, `答錯了！答案是 ${this.currentQuestion.answer}`, false);
+        }
+      }
+
+      handleMistake(x, y, message, isTimeout = false) {
+        this.roundActive = false;
+        if (isTimeout) {
+          this.totalAttempts++;
+        }
+        this.combo = 0;
+        this.lives = Math.max(0, this.lives - 1);
+
+        this.sound.playWrong();
+        this.triggerDamageEffect();
+        this.spawnFloatingText(x, y, message, '#ff5252');
+
+        // 高亮顯示正確答案的水果，並讓所有剩餘水果緩緩落幕
+        this.fruits.forEach(f => {
+          if (!f.sliced) {
+            if (f.isCorrect) {
+              f.highlightCorrect = true;
+              f.vy = -80;
+              f.gravity = 420;
+            } else {
+              f.vy = Math.max(f.vy, 420);
+              f.gravity = 1000;
+            }
+          }
+        });
+
+        this.updateHUD();
+
+        if (this.lives <= 0) {
+          setTimeout(() => {
+            this.endGame(false);
+          }, 800);
+        } else {
+          setTimeout(() => {
+            if (this.state === 'PLAYING') {
+              this.spawnNextQuestionRound();
+            }
+          }, 950);
+        }
+      }
+
+      triggerDamageEffect() {
+        const container = document.getElementById('gameContainer');
+        const overlay = document.getElementById('damageOverlay');
+
+        container.classList.remove('shake');
+        void container.offsetWidth;
+        container.classList.add('shake');
+
+        overlay.classList.remove('damage-overlay');
+        void overlay.offsetWidth;
+        overlay.classList.add('damage-overlay');
+      }
+
+      spawnJuiceParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 90 + Math.random() * 320;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 60,
+            gravity: 680,
+            radius: 3.5 + Math.random() * 6.5,
+            color,
+            alpha: 1,
+            decay: 1.1 + Math.random() * 0.8
+          });
+        }
+      }
+
+      spawnFloatingText(x, y, text, color) {
+        const clampedX = Math.max(110, Math.min(this.width - 110, x));
+        const clampedY = Math.max(60, Math.min(this.height - 60, y));
+        this.floatingTexts.push({
+          x: clampedX,
+          y: clampedY,
+          text,
+          color,
+          vy: -70,
+          alpha: 1
+        });
+      }
+
+      renderLivesUI() {
+        const container = document.getElementById('livesContainer');
+        container.innerHTML = '';
+        for (let i = 0; i < this.maxLives; i++) {
+          const active = i < this.lives;
+          const span = document.createElement('span');
+          span.className = `heart-icon${active ? '' : ' lost'}`;
+          span.textContent = active ? '❤️' : '💔';
+          container.appendChild(span);
+        }
+      }
+
+      updateHUD() {
+        document.getElementById('scoreText').textContent = this.score.toLocaleString();
+
+        const comboBadge = document.getElementById('comboBadge');
+        if (this.combo >= 2) {
+          comboBadge.textContent = `${this.combo}x`;
+          comboBadge.classList.remove('hidden');
+        } else {
+          comboBadge.classList.add('hidden');
+        }
+
+        const levelCfg = this.levels[this.currentLevelIdx];
+        document.getElementById('levelLabel').textContent = `第 ${levelCfg.level} 關`;
+        document.getElementById('progressLabel').textContent = `${this.levelCorrectCount}/${levelCfg.targetCorrect}`;
+        const pct = Math.min(100, (this.levelCorrectCount / levelCfg.targetCorrect) * 100);
+        document.getElementById('levelProgressBar').style.width = `${pct}%`;
+
+        this.renderLivesUI();
+      }
+
+      endGame(isVictory) {
+        this.state = isVictory ? 'VICTORY' : 'GAMEOVER';
+        this.roundActive = false;
+
+        const endScreen = document.getElementById('endScreen');
+        endScreen.classList.remove('hidden');
+
+        if (isVictory) {
+          this.sound.playVictory();
+          document.getElementById('endIcon').textContent = '🏆';
+          document.getElementById('endTitle').textContent = '恭喜全破通關！';
+          document.getElementById('endSubtitle').textContent = '三關修煉圓滿完成，你是九九乘法表水果宗師！';
+        } else {
+          document.getElementById('endIcon').textContent = '💥';
+          document.getElementById('endTitle').textContent = '挑戰失敗！';
+          document.getElementById('endSubtitle').textContent = '失誤已達 5 次，再接再厲重新拔刀吧！';
+        }
+
+        const accuracy = this.totalAttempts > 0
+          ? Math.round((this.totalCorrectCount / this.totalAttempts) * 100)
+          : 0;
+
+        document.getElementById('finalScore').textContent = this.score.toLocaleString();
+        document.getElementById('finalCorrect').textContent = `${this.totalCorrectCount} 題`;
+        document.getElementById('finalAccuracy').textContent = `${accuracy}%`;
+      }
+
+      update(dt) {
+        // 5 秒倒數計時器更新
+        if (this.state === 'PLAYING' && this.roundActive) {
+          this.roundElapsed += dt;
+          const remaining = Math.max(0, this.roundDuration - this.roundElapsed);
+          const ratio = remaining / this.roundDuration;
+
+          const timerBar = document.getElementById('timerBar');
+          timerBar.style.width = `${ratio * 100}%`;
+
+          if (ratio > 0.5) {
+            timerBar.className = 'timer-fill';
+          } else if (ratio > 0.25) {
+            timerBar.className = 'timer-fill warn';
+          } else {
+            timerBar.className = 'timer-fill danger';
+          }
+
+          if (this.roundElapsed >= this.roundDuration) {
+            this.handleMistake(
+              this.width * 0.5,
+              this.height * 0.45,
+              `時間到！答案是 ${this.currentQuestion.answer}`,
+              true
+            );
+          }
+        }
+
+        for (const fruit of this.fruits) {
+          if (fruit.sliced) continue;
+          fruit.x += fruit.vx * dt;
+          fruit.y += fruit.vy * dt;
+          fruit.vy += fruit.gravity * dt;
+          fruit.rotation += fruit.rotSpeed * dt;
+        }
+
+        for (let i = this.slicedHalves.length - 1; i >= 0; i--) {
+          const half = this.slicedHalves[i];
+          half.x += half.vx * dt;
+          half.y += half.vy * dt;
+          half.vy += half.gravity * dt;
+          half.rotation += half.rotSpeed * dt;
+          if (half.y > this.height + 140) {
+            this.slicedHalves.splice(i, 1);
+          }
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += p.gravity * dt;
+          p.alpha -= p.decay * dt;
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+          }
+        }
+
+        for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = this.floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.alpha -= 0.92 * dt;
+          if (ft.alpha <= 0) {
+            this.floatingTexts.splice(i, 1);
+          }
+        }
+
+        const now = performance.now();
+        while (this.bladeTrail.length > 0 && now - this.bladeTrail[0].time > 160) {
+          this.bladeTrail.shift();
+        }
+      }
+
+      draw() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.width, this.height);
+
+        // 道場背景浮水印圓環
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 224, 178, 0.055)';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(this.width * 0.5, this.height * 0.52, Math.min(this.width, this.height) * 0.34, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 1. 果汁粒子
+        for (const p of this.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. 切開半邊水果
+        for (const half of this.slicedHalves) {
+          ctx.save();
+          ctx.translate(half.x, half.y);
+          ctx.rotate(half.rotation);
+          drawFruitShape(ctx, half.type.id, half.radius, half.halfSide, false);
+          ctx.restore();
+        }
+
+        // 3. 完整水果與乘法答案數字
+        for (const fruit of this.fruits) {
+          if (fruit.sliced) continue;
+          ctx.save();
+          ctx.translate(fruit.x, fruit.y);
+
+          ctx.save();
+          ctx.rotate(fruit.rotation);
+          drawFruitShape(ctx, fruit.type.id, fruit.radius, 0, fruit.highlightCorrect);
+          ctx.restore();
+
+          const fontSize = Math.round(fruit.radius * 0.72);
+          ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#240c02';
+          ctx.strokeText(String(fruit.value), 0, 2);
+
+          ctx.fillStyle = fruit.highlightCorrect ? '#dc2626' : '#ff6d00';
+          ctx.fillText(String(fruit.value), 0, 2);
+
+          ctx.restore();
+        }
+
+        // 4. 發光刀刃軌跡
+        if (this.bladeTrail.length >= 2) {
+          const now = performance.now();
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          for (let i = 1; i < this.bladeTrail.length; i++) {
+            const p0 = this.bladeTrail[i - 1];
+            const p1 = this.bladeTrail[i];
+            const age = (now - p1.time) / 160;
+            const life = Math.max(0, 1 - age);
+            const progress = i / this.bladeTrail.length;
+
+            ctx.strokeStyle = `rgba(56, 189, 248, ${life * 0.55})`;
+            ctx.lineWidth = Math.max(2, progress * 18 * life);
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+
+            ctx.strokeStyle = `rgba(255, 255, 255, ${life * 0.95})`;
+            ctx.lineWidth = Math.max(1, progress * 7 * life);
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 5. 浮動提示文字
+        for (const ft of this.floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.alpha);
+          ctx.font = `900 25px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#1f0b02';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+      }
+
+      loop(timestamp) {
+        const dt = Math.min(0.05, (timestamp - this.lastFrameTime) / 1000);
+        this.lastFrameTime = timestamp;
+
+        this.update(dt);
+        this.draw();
+
+        requestAnimationFrame((t) => this.loop(t));
+      }
+    }
+
+    window.onload = function () {
+      const game = new MathFruitNinjaGame();
+      requestAnimationFrame((t) => {
+        game.lastFrameTime = t;
+        game.loop(t);
+      });
+    };
+  </script>
+</body>
+</html>
