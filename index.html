@@ -742,21 +742,21 @@
         <div class="pill-tag">⚔️ 81題完整九九乘法道場 ⚔️</div>
         <h1 class="modal-title">九九乘法表水果忍者</h1>
         <p class="modal-subtitle">
-          完整 1×1 至 9×9 共 81 題隨機打亂分配至 9 個小關卡，每小關 9 題，挑戰 4秒 / 3秒 / 2秒 極限反應！
+          完整 1×1 至 9×9 共 81 題隨機打亂分配至 9 個小關卡，每小關 9 題，挑戰 5秒 / 4秒 / 3秒 極限反應！
         </p>
 
         <div class="level-grid">
           <div class="level-card">
             <div class="level-card-tag lv1">第 1 關・初入道場</div>
-            <div class="level-card-main">反應時間：4 秒</div>
+            <div class="level-card-main">反應時間：5 秒</div>
           </div>
           <div class="level-card">
             <div class="level-card-tag lv2">第 2 關・疾風劍客</div>
-            <div class="level-card-main">反應時間：3 秒</div>
+            <div class="level-card-main">反應時間：4 秒</div>
           </div>
           <div class="level-card">
             <div class="level-card-tag lv3">第 3 關・宗師試煉</div>
-            <div class="level-card-main">反應時間：2 秒</div>
+            <div class="level-card-main">反應時間：3 秒</div>
           </div>
         </div>
 
@@ -1259,21 +1259,21 @@
         this.sound = new SoundEngine();
 
         // 3 大關 × 3 小關 = 9 個小關卡架構，每小關 9 題，共計 81 題
-        // 秒數依大關卡設定：第1關 4秒、第2關 3秒、第3關 2秒
+        // 秒數依大關卡設定：第1關 5秒、第2關 4秒、第3關 3秒
         // 水果數量依每個大關卡中的 3 個小關卡分別為：3 / 4 / 5 個
         this.stages = [
-          // 第 1 大關：初入道場（反應時間 4 秒，水果數 3 → 4 → 5）
-          { mainLevel: 1, mainTitle: '第1關 初入道場', subCode: '1-1', fruitCount: 3, duration: 4.0, questionCount: 9 },
-          { mainLevel: 1, mainTitle: '第1關 初入道場', subCode: '1-2', fruitCount: 4, duration: 4.0, questionCount: 9 },
-          { mainLevel: 1, mainTitle: '第1關 初入道場', subCode: '1-3', fruitCount: 5, duration: 4.0, questionCount: 9 },
-          // 第 2 大關：疾風劍客（反應時間 3 秒，水果數 3 → 4 → 5）
-          { mainLevel: 2, mainTitle: '第2關 疾風劍客', subCode: '2-1', fruitCount: 3, duration: 3.0, questionCount: 9 },
-          { mainLevel: 2, mainTitle: '第2關 疾風劍客', subCode: '2-2', fruitCount: 4, duration: 3.0, questionCount: 9 },
-          { mainLevel: 2, mainTitle: '第2關 疾風劍客', subCode: '2-3', fruitCount: 5, duration: 3.0, questionCount: 9 },
-          // 第 3 大關：宗師試煉（反應時間 2 秒，水果數 3 → 4 → 5）
-          { mainLevel: 3, mainTitle: '第3關 宗師試煉', subCode: '3-1', fruitCount: 3, duration: 2.0, questionCount: 9 },
-          { mainLevel: 3, mainTitle: '第3關 宗師試煉', subCode: '3-2', fruitCount: 4, duration: 2.0, questionCount: 9 },
-          { mainLevel: 3, mainTitle: '第3關 宗師試煉', subCode: '3-3', fruitCount: 5, duration: 2.0, questionCount: 9 }
+          // 第 1 大關：初入道場（反應時間 5 秒，水果數 3 → 4 → 5）
+          { mainLevel: 1, mainTitle: '第1關 初入道場', subCode: '1-1', fruitCount: 3, duration: 5.0, questionCount: 9 },
+          { mainLevel: 1, mainTitle: '第1關 初入道場', subCode: '1-2', fruitCount: 4, duration: 5.0, questionCount: 9 },
+          { mainLevel: 1, mainTitle: '第1關 初入道場', subCode: '1-3', fruitCount: 5, duration: 5.0, questionCount: 9 },
+          // 第 2 大關：疾風劍客（反應時間 4 秒，水果數 3 → 4 → 5）
+          { mainLevel: 2, mainTitle: '第2關 疾風劍客', subCode: '2-1', fruitCount: 3, duration: 4.0, questionCount: 9 },
+          { mainLevel: 2, mainTitle: '第2關 疾風劍客', subCode: '2-2', fruitCount: 4, duration: 4.0, questionCount: 9 },
+          { mainLevel: 2, mainTitle: '第2關 疾風劍客', subCode: '2-3', fruitCount: 5, duration: 4.0, questionCount: 9 },
+          // 第 3 大關：宗師試煉（反應時間 3 秒，水果數 3 → 4 → 5）
+          { mainLevel: 3, mainTitle: '第3關 宗師試煉', subCode: '3-1', fruitCount: 3, duration: 3.0, questionCount: 9 },
+          { mainLevel: 3, mainTitle: '第3關 宗師試煉', subCode: '3-2', fruitCount: 4, duration: 3.0, questionCount: 9 },
+          { mainLevel: 3, mainTitle: '第3關 宗師試煉', subCode: '3-3', fruitCount: 5, duration: 3.0, questionCount: 9 }
         ];
 
         // 遊戲狀態
@@ -1293,7 +1293,7 @@
         this.stageQuestionBanks = [];
 
         // 當前題目與動態秒數
-        this.roundDuration = 4.0;
+        this.roundDuration = 5.0;
         this.roundElapsed = 0;
         this.roundActive = false;
         this.currentQuestion = { a: 2, b: 2, answer: 4 };
@@ -1564,7 +1564,7 @@
         const qData = this.getNextQuestionForStage(this.currentStageIdx, this.subStageQuestionIdx, count);
 
         this.currentQuestion = qData;
-        this.roundDuration = stageCfg.duration; // 動態套用 4.0 / 3.0 / 2.0 秒
+        this.roundDuration = stageCfg.duration; // 動態套用 5.0 / 4.0 / 3.0 秒
         this.roundElapsed = 0;
         this.roundActive = true;
         this.fruits = [];
@@ -1584,7 +1584,7 @@
         const topSafeY = baseRadius + 18;
         const startY = this.height + baseRadius * 0.85;
 
-        // 總滯空時間 T = roundDuration (4.0s / 3.0s / 2.0s)，於 tPeak = T / 2 抵達最高點
+        // 總滯空時間 T = roundDuration (5.0s / 4.0s / 3.0s)，於 tPeak = T / 2 抵達最高點
         const tPeak = this.roundDuration / 2;
 
         qData.options.forEach((val, idx) => {
@@ -1692,8 +1692,8 @@
           this.combo++;
           if (this.combo > this.maxCombo) this.maxCombo = this.combo;
 
-          // 反應秒數越短（3秒/2秒）額外速度加成越高
-          const speedMultiplier = this.roundDuration <= 2 ? 1.6 : (this.roundDuration <= 3 ? 1.3 : 1.0);
+          // 反應秒數越短（4秒/3秒）額外速度加成越高
+          const speedMultiplier = this.roundDuration <= 3 ? 1.5 : (this.roundDuration <= 4 ? 1.25 : 1.0);
           const timeBonus = Math.ceil(Math.max(0, this.roundDuration - this.roundElapsed) * 18 * speedMultiplier);
           const gainedScore = Math.round((100 + timeBonus + (this.combo - 1) * 20) * speedMultiplier);
           this.score += gainedScore;
@@ -1870,7 +1870,7 @@
         const timeBadge = document.getElementById('stageTimeBadge');
         timeBadge.textContent = `⏱ ${stageCfg.duration}秒`;
         timeBadge.className = 'time-pill' +
-          (stageCfg.duration <= 2 ? ' turbo' : (stageCfg.duration <= 3 ? ' fast' : ''));
+          (stageCfg.duration <= 3 ? ' turbo' : (stageCfg.duration <= 4 ? ' fast' : ''));
 
         document.getElementById('totalProgressLabel').textContent = `總進度 ${this.totalCompletedCount}/81`;
 
@@ -1909,7 +1909,7 @@
       }
 
       update(dt) {
-        // 動態秒數 (4s / 3s / 2s) 倒數計時器更新
+        // 動態秒數 (5s / 4s / 3s) 倒數計時器更新
         if (this.state === 'PLAYING' && this.roundActive) {
           this.roundElapsed += dt;
           const remaining = Math.max(0, this.roundDuration - this.roundElapsed);
